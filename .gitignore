@@ -1,0 +1,10 @@
+.env
+.env.docker
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+output/charts/*.png
+data/archive/
+data/archive.zip
