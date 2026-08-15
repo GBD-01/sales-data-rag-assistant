@@ -1,0 +1,97 @@
+[
+  {
+    "id": "K01",
+    "question": "销售额是如何定义的？",
+    "expected_route": "knowledge"
+  },
+  {
+    "id": "K02",
+    "question": "销量和订单数量有什么区别？",
+    "expected_route": "knowledge"
+  },
+  {
+    "id": "K03",
+    "question": "数据中的金额是什么货币？",
+    "expected_route": "knowledge"
+  },
+  {
+    "id": "K04",
+    "question": "默认是否包含取消订单？",
+    "expected_route": "knowledge"
+  },
+  {
+    "id": "D01",
+    "question": "非取消订单的总销售额是多少？",
+    "expected_route": "data",
+    "sql_must_contain": ["sum(amount)", "total_amount_wan", "status", "cancelled"],
+    "sql_must_not_contain": ["sum(quantity)"]
+  },
+  {
+    "id": "D02",
+    "question": "销售额最高的五个商品类别是什么？",
+    "expected_route": "data",
+    "sql_must_contain": ["group by category", "sum(amount)", "order by total_amount desc", "limit 5"],
+    "sql_must_not_contain": ["sum(quantity)"]
+  },
+  {
+    "id": "D03",
+    "question": "销量最高的五个商品类别是什么？",
+    "expected_route": "data",
+    "sql_must_contain": ["group by category", "sum(quantity)", "order by total_quantity desc", "limit 5"],
+    "sql_must_not_contain": ["sum(amount)"]
+  },
+  {
+    "id": "D04",
+    "question": "订单数量最高的五个州是什么？",
+    "expected_route": "data",
+    "sql_must_contain": ["ship_state", "count(distinct order_id)", "order by order_count desc", "limit 5"]
+  },
+  {
+    "id": "D05",
+    "question": "按月份统计非取消订单销售额，并说明数据覆盖是否完整。",
+    "expected_route": "data",
+    "sql_must_contain": ["min(order_date)", "max(order_date)", "count(distinct order_date)", "sum(amount)", "group by"]
+  },
+  {
+    "id": "D06",
+    "question": "B2B 与非 B2B 订单的客单价有什么差异？",
+    "expected_route": "data",
+    "sql_must_contain": ["b2b", "sum(amount)", "count(distinct order_id)", "group by b2b"]
+  },
+  {
+    "id": "D07",
+    "question": "列出金额最高的十笔非取消订单。",
+    "expected_route": "data",
+    "sql_must_contain": ["order by amount desc", "limit 10", "status", "cancelled"]
+  },
+  {
+    "id": "D08",
+    "question": "取消订单的数量和销售额分别是多少？",
+    "expected_route": "data",
+    "sql_must_contain": ["cancelled", "count(distinct order_id)", "sum(amount)", "total_amount_wan"]
+  },
+  {
+    "id": "D09",
+    "question": "按月份画一张非取消订单销售额折线图。",
+    "expected_route": "data",
+    "sql_must_contain": ["sum(amount)", "group by", "min(order_date)", "max(order_date)", "count(distinct order_date)"],
+    "answer_must_contain": ["折线图"]
+  },
+  {
+    "id": "C01",
+    "question": "那按销售额呢？",
+    "expected_route": "clarify"
+  },
+  {
+    "id": "M01",
+    "question": "那按销售额呢？",
+    "history": [
+      {"role": "用户", "content": "销量最高的五个商品类别是什么？"},
+      {"role": "助手", "content": "已按销量列出前五个商品类别。"}
+    ],
+    "expected_standalone": "销售额最高的五个商品类别是什么？",
+    "expected_route": "data",
+    "sql_must_contain": ["sum(amount)", "order by total_amount desc", "limit 5"],
+    "sql_must_not_contain": ["sum(quantity)"]
+  }
+]
