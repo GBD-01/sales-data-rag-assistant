@@ -4,6 +4,7 @@
 
 from pathlib import Path
 import re
+import os
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -28,7 +29,11 @@ def split_markdown(text: str) -> list[str]:
 
 
 class BusinessRetriever:
-    def __init__(self, document_path: Path = DOCUMENT_PATH):
+    def __init__(
+        self,
+        document_path: Path = DOCUMENT_PATH,
+        min_score: float | None = None,
+    ):
         text = document_path.read_text(encoding="utf-8")
         self.chunks = split_markdown(text)
 
@@ -43,6 +48,11 @@ class BusinessRetriever:
         self.document_vectors = self.vectorizer.fit_transform(
             self.chunks
         )
+        self.min_score = (
+            float(os.getenv("RAG_MIN_SCORE", "0.06"))
+            if min_score is None
+            else min_score
+        )
 
     def search(
         self,
@@ -56,7 +66,10 @@ class BusinessRetriever:
             self.document_vectors,
         )[0]
 
-        ranked_indexes = scores.argsort()[::-1][:top_k]
+        ranked_indexes = sorted(
+            range(len(scores)),
+            key=lambda index: (-scores[index], index),
+        )[:top_k]
 
         return [
             {
@@ -64,7 +77,7 @@ class BusinessRetriever:
                 "score": float(scores[index]),
             }
             for index in ranked_indexes
-            if scores[index] > 0
+            if scores[index] >= self.min_score
         ]
 
 

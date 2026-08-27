@@ -1,11 +1,13 @@
 import json
 import os
+import re
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from tools.sql_tool import execute_sql
 from tools.chart_tool import create_chart
+from agent.usage import record_usage
 
 
 
@@ -101,6 +103,8 @@ ROUND(SUM(amount) / 10000, 2) AS total_amount_wan
 8. 不得自行心算占比、增长率、差值或倍数。
 9. 如果回答需要占比、增长率、差值或倍数，必须在 SQL 中完成计算并返回计算结果。
 10. SQL 没有返回相关计算结果时，只描述原始查询结果，不提供推算数值。
+11. 生成 Markdown 表格时，每一行必须使用相同数量的列和 `|` 分隔符。
+12. 不要自行生成结果表格，结果表格由程序根据 SQL 返回数据统一生成。
 
 ## Python 绘图规则
 
@@ -189,6 +193,101 @@ CHART_TOOL = {
 }
 
 
+def _normalized_numbers(text: str) -> set[str]:
+    return {
+        value.replace(",", "")
+        for value in re.findall(
+            r"(?<![A-Za-z])\d{1,3}(?:,\d{3})*(?:\.\d+)?|(?<![A-Za-z])\d+(?:\.\d+)?",
+            text,
+        )
+    }
+
+
+def validate_answer(answer: str, rows: list[dict]) -> str:
+    """对金额回答做轻量校验，避免单位或关键数值脱离 SQL 结果。"""
+    amount_values = {
+        str(value)
+        for row in rows
+        for key, value in row.items()
+        if "amount" in key.lower() and value is not None
+    }
+
+    if not amount_values:
+        return answer
+
+    known_numbers = {
+        value.replace(",", "")
+        for value in amount_values
+    }
+    answer_numbers = _normalized_numbers(answer)
+    has_known_amount = bool(known_numbers & answer_numbers)
+    has_inr_unit = "INR" in answer or "印度卢比" in answer
+
+    result_keys = {
+        key.lower()
+        for row in rows
+        for key in row
+    }
+    derived_claims = {
+        "倍数": ("倍", ("ratio", "multiple", "倍")),
+        "占比": ("占比", ("share", "percent", "pct", "占比")),
+        "增长率": ("增长率", ("growth", "rate", "环比", "同比")),
+        "差值": ("差值", ("difference", "diff", "差值")),
+    }
+    unsupported_claims = [
+        label
+        for label, (term, key_fragments) in derived_claims.items()
+        if term in answer
+        and not any(
+            fragment in key
+            for key in result_keys
+            for fragment in key_fragments
+        )
+    ]
+
+    if (
+        has_known_amount
+        and has_inr_unit
+        and not unsupported_claims
+    ):
+        return answer
+
+    claim_text = (
+        f"回答中包含未由 SQL 返回的{ '、'.join(unsupported_claims)}，"
+        if unsupported_claims
+        else ""
+    )
+    return (
+        "数据校验提示："
+        f"{claim_text}"
+        "模型总结未完整引用查询结果中的金额或货币单位，"
+        "请以查询结果为准（金额单位为 INR，印度卢比）。\n\n"
+        f"{answer}"
+    )
+
+
+def rows_to_markdown(rows: list[dict]) -> str:
+    """将 SQL 结果稳定渲染为列数一致的 Markdown 表格。"""
+    if not rows:
+        return ""
+
+    columns = list(rows[0])
+    lines = [
+        "| " + " | ".join(columns) + " |",
+        "| " + " | ".join("---" for _ in columns) + " |",
+    ]
+    for row in rows:
+        lines.append(
+            "| "
+            + " | ".join(
+                str(row.get(column, ""))
+                for column in columns
+            )
+            + " |"
+        )
+    return "\n".join(lines)
+
+
 def ask(question: str) -> str:
     messages = [
         {
@@ -210,6 +309,7 @@ def ask(question: str) -> str:
                 "deepseek-v4-pro",
             ),
             messages=messages,
+            temperature=0,
             tools=[SQL_TOOL, CHART_TOOL],
             tool_choice="auto",
             extra_body={
@@ -218,6 +318,7 @@ def ask(question: str) -> str:
                 }
             },
         )
+        record_usage(response)
 
         assistant_message = (
             response.choices[0].message
@@ -225,6 +326,17 @@ def ask(question: str) -> str:
         messages.append(assistant_message)
 
         if not assistant_message.tool_calls:
+            if latest_rows is not None:
+                answer = validate_answer(
+                    assistant_message.content
+                    or "模型没有返回有效回答。",
+                    latest_rows,
+                )
+                return (
+                    rows_to_markdown(latest_rows)
+                    + "\n\n"
+                    + answer
+                )
             return (
                 assistant_message.content
                 or "模型没有返回有效回答。"

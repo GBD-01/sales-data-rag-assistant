@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from rag.retriever import BusinessRetriever
+from agent.usage import record_usage
 
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
@@ -39,7 +40,7 @@ def answer_knowledge_question(question: str) -> str:
     results = retriever.search(question, top_k=3)
 
     if not results:
-        return "现有业务文档中没有找到相关说明。"
+        return "现有业务文档中没有相关说明。"
 
     context = "\n\n---\n\n".join(
         result["content"]
@@ -71,12 +72,14 @@ def answer_knowledge_question(question: str) -> str:
                 "content": user_prompt,
             },
         ],
+        temperature=0,
         extra_body={
             "thinking": {
                 "type": "disabled",
             }
         },
     )
+    record_usage(response)
 
     return response.choices[0].message.content
 

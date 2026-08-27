@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,6 +12,7 @@ from openai import OpenAI
 
 from agent.data_agent import ask
 from agent.knowledge_agent import answer_knowledge_question
+from agent.usage import record_usage
 
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
@@ -89,6 +91,51 @@ REWRITE_PROMPT = """
 6. 除非用户明确要求比较两个指标，否则独立问题中只保留用户最新指定的指标。
 """
 
+METRIC_TERMS = (
+    "销售额",
+    "销量",
+    "订单数量",
+    "订单数",
+    "客单价",
+)
+
+
+def _rewrite_markers(text: str) -> set[str]:
+    markers = {
+        term
+        for term in METRIC_TERMS
+        if term in text
+    }
+    markers.update(re.findall(r"\d+", text))
+    markers.update(re.findall(r"前[一二三四五六七八九十]+", text))
+    markers.update(re.findall(r"Top[- ]?\d+", text, flags=re.IGNORECASE))
+    return markers
+
+
+def validate_rewrite(
+    original_question: str,
+    rewritten_question: str,
+) -> bool:
+    """确保改写保留最新问题明确表达的指标和数量。"""
+    original_markers = _rewrite_markers(original_question)
+    rewritten_markers = _rewrite_markers(rewritten_question)
+
+    if not original_markers.issubset(rewritten_markers):
+        return False
+
+    original_metrics = {
+        term
+        for term in METRIC_TERMS
+        if term in original_question
+    }
+    rewritten_metrics = {
+        term
+        for term in METRIC_TERMS
+        if term in rewritten_question
+    }
+
+    return not original_metrics or rewritten_metrics == original_metrics
+
 
 def rewrite_question(
     question: str,
@@ -119,12 +166,14 @@ def rewrite_question(
                 ),
             },
         ],
+        temperature=0,
         extra_body={
             "thinking": {
                 "type": "disabled",
             }
         },
     )
+    record_usage(response)
 
     rewritten = response.choices[0].message.content
     return rewritten.strip()
@@ -143,6 +192,7 @@ def classify_question(question: str) -> str:
                 "content": question,
             },
         ],
+        temperature=0,
         response_format={"type": "json_object"},
         extra_body={
             "thinking": {
@@ -150,6 +200,7 @@ def classify_question(question: str) -> str:
             }
         },
     )
+    record_usage(response)
 
     content = response.choices[0].message.content
     result = json.loads(content)
@@ -173,6 +224,17 @@ def run(
         question,
         history,
     )
+
+    if not validate_rewrite(
+        question,
+        standalone_question,
+    ):
+        return (
+            "clarify",
+            standalone_question,
+            "问题改写后可能改变了你的指标或筛选条件，"
+            "请重新明确说明要分析的指标和对象。",
+        )
 
     route = classify_question(standalone_question)
 

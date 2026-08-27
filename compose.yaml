@@ -37,6 +37,7 @@ services:
       MYSQL_DATABASE: sales_analysis
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.06}
     ports:
       - "8501:8501"
     volumes:

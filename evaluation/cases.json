@@ -68,7 +68,7 @@
     "id": "D08",
     "question": "取消订单的数量和销售额分别是多少？",
     "expected_route": "data",
-    "sql_must_contain": ["cancelled", "count(distinct order_id)", "sum(amount)", "total_amount_wan"]
+    "sql_must_contain": ["cancelled", "count(distinct order_id)", "sum(amount)", "round(sum(amount) / 10000"]
   },
   {
     "id": "D09",

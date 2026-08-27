@@ -6,7 +6,7 @@
     "actual_route": "knowledge",
     "standalone_question": "销售额是如何定义的？",
     "sql": "",
-    "answer": "销售额使用 `amount` 字段计算，口径为：\n\n`SUM(amount)`\n\n金额单位为 INR（印度卢比）。\n\n默认分析有效销售额时，应排除取消订单：\n\n`WHERE status <> 'Cancelled'`",
+    "answer": "根据业务文档，销售额的定义如下：\n\n- 销售额使用 `amount` 字段计算：`SUM(amount)`\n- 金额单位为 INR（印度卢比）\n- 默认分析有效销售额时，应排除取消订单：`WHERE status <> 'Cancelled'`",
     "checks": {
       "route": true,
       "standalone": true,
@@ -17,7 +17,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 6,
+      "prompt_tokens": 3525,
+      "completion_tokens": 161,
+      "total_tokens": 3686,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.00053858
   },
   {
     "id": "K02",
@@ -26,7 +39,7 @@
     "actual_route": "knowledge",
     "standalone_question": "销量和订单数量有什么区别？",
     "sql": "",
-    "answer": "根据业务文档：\n\n- **销量**使用 `quantity` 字段计算，即 `SUM(quantity)`，表示售出的商品件数。\n- **订单数量**一般使用不同订单编号的数量计算，即 `COUNT(DISTINCT order_id)`。\n\n区别在于：同一个订单编号可能对应多条商品记录，因此销量不等于订单数量，订单数量不能直接使用总行数表示。",
+    "answer": "根据业务文档：\n\n- **销量**：使用 `quantity` 字段计算，即 `SUM(quantity)`，表示售出的商品件数。\n- **订单数量**：使用不同订单编号的数量计算，即 `COUNT(DISTINCT order_id)`。\n\n区别在于：同一个订单编号可能对应多条商品记录，因此销量不等于订单数量。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -37,7 +50,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 6,
+      "prompt_tokens": 3537,
+      "completion_tokens": 231,
+      "total_tokens": 3768,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0005598600000000001
   },
   {
     "id": "K03",
@@ -57,7 +83,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 6,
+      "prompt_tokens": 3537,
+      "completion_tokens": 63,
+      "total_tokens": 3600,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0005128200000000001
   },
   {
     "id": "K04",
@@ -66,7 +105,7 @@
     "actual_route": "knowledge",
     "standalone_question": "默认是否包含取消订单？",
     "sql": "",
-    "answer": "默认不包含取消订单。  \n默认销售额、销量和客单价分析时，应排除 `status = 'Cancelled'` 的订单。",
+    "answer": "默认不包含取消订单。  \n默认业务分析只排除 `Cancelled` 状态的订单，因此销售额、销量、客单价等指标默认均不计入取消订单。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -77,7 +116,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 6,
+      "prompt_tokens": 3537,
+      "completion_tokens": 126,
+      "total_tokens": 3663,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0005304600000000002
   },
   {
     "id": "D01",
@@ -86,7 +138,7 @@
     "actual_route": "data",
     "standalone_question": "非取消订单的总销售额是多少？",
     "sql": "SELECT SUM(amount) AS total_amount, ROUND(SUM(amount) / 10000, 2) AS total_amount_wan FROM amazon_sales WHERE status <> 'Cancelled'",
-    "answer": "非取消订单的总销售额为 **71,673,394 INR（约 7,167.34 万印度卢比）**。",
+    "answer": "| total_amount | total_amount_wan |\n| --- | --- |\n| 71670759.0 | 7167.08 |\n\n非取消订单的总销售额为 **71,670,759 INR（约 7,167.08 万印度卢比）**。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -97,7 +149,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11253,
+      "completion_tokens": 360,
+      "total_tokens": 11613,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0016762200000000004
   },
   {
     "id": "D02",
@@ -106,7 +171,7 @@
     "actual_route": "data",
     "standalone_question": "销售额最高的五个商品类别是什么？",
     "sql": "SELECT category, SUM(amount) AS total_amount, ROUND(SUM(amount) / 10000, 2) AS total_amount_wan FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY category ORDER BY total_amount DESC LIMIT 5;",
-    "answer": "销售额最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销售额（INR） | 销售额（万印度卢比） |\n|------|----------|--------------|---------------------|\n| 1 | Set | 35,731,673 | 3,573.17 |\n| 2 | kurta | 19,425,870 | 1,942.59 |\n| 3 | Western Dress | 10,209,590 | 1,020.96 |\n| 4 | Top | 4,904,066 | 490.41 |\n| 5 | Ethnic Dress | 732,744 | 73.27 |\n\n**核心结果**：Set 类别以约 3,573.17 万印度卢比的销售额遥遥领先，远超第二名的 kurta（约 1,942.59 万印度卢比）。\n\n**简短分析**：前五名类别中，Set 与 kurta 合计占比突出，两者销售额之和明显高于其余类别；第五名 Ethnic Dress 与前四名差距显著，呈现出较为集中的头部格局。",
+    "answer": "| category | total_amount | total_amount_wan |\n| --- | --- | --- |\n| Set | 35729571.0 | 3572.96 |\n| kurta | 19425337.0 | 1942.53 |\n| Western Dress | 10209590.0 | 1020.96 |\n| Top | 4904066.0 | 490.41 |\n| Ethnic Dress | 732744.0 | 73.27 |\n\n销售额最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销售额（INR） | 销售额（万印度卢比） |\n|------|----------|--------------|---------------------|\n| 1 | Set | 35,729,571 | 3,572.96 |\n| 2 | kurta | 19,425,337 | 1,942.53 |\n| 3 | Western Dress | 10,209,590 | 1,020.96 |\n| 4 | Top | 4,904,066 | 490.41 |\n| 5 | Ethnic Dress | 732,744 | 73.27 |\n\n**核心结果**：销售额最高的商品类别是 **Set**，达到 35,729,571 INR（约 3,572.96 万印度卢比），远超第二名 kurta（约 1,942.53 万印度卢比）。\n\n**简要分析**：前五名中，Set 与 kurta 合计贡献了绝大部分销售额，两者之和约为 5,515.49 万印度卢比，明显领先于其他类别；Western Dress 位列第三，Top 和 Ethnic Dress 的销售额与前两名差距较大。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -117,7 +182,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11664,
+      "completion_tokens": 1060,
+      "total_tokens": 12724,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0019297600000000004
   },
   {
     "id": "D03",
@@ -126,7 +204,7 @@
     "actual_route": "data",
     "standalone_question": "销量最高的五个商品类别是什么？",
     "sql": "SELECT category, SUM(quantity) AS total_quantity FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY category ORDER BY total_quantity DESC LIMIT 5;",
-    "answer": "销量最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销量（件） |\n|------|----------|-----------|\n| 1 | Set | 43,033 |\n| 2 | kurta | 42,792 |\n| 3 | Western Dress | 13,418 |\n| 4 | Top | 9,368 |\n| 5 | Ethnic Dress | 1,016 |\n\n核心结论：**Set** 以 43,033 件位居榜首，**kurta** 以 42,792 件紧随其后，两者差距很小（仅差 241 件）。前两类与第三名 **Western Dress**（13,418 件）之间出现了明显的销量断层，说明 Set 和 kurta 是该业务中最畅销的两大商品类别。",
+    "answer": "| category | total_quantity |\n| --- | --- |\n| Set | 43031.0 |\n| kurta | 42791.0 |\n| Western Dress | 13418.0 |\n| Top | 9368.0 |\n| Ethnic Dress | 1016.0 |\n\n销量最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销量（件） |\n|------|----------|-----------|\n| 1 | Set | 43,031 |\n| 2 | kurta | 42,791 |\n| 3 | Western Dress | 13,418 |\n| 4 | Top | 9,368 |\n| 5 | Ethnic Dress | 1,016 |\n\n**分析：**\n\n- **Set** 和 **kurta** 是销量遥遥领先的两大类别，分别售出 43,031 件和 42,791 件，两者差距很小（仅相差 240 件），几乎并列第一。\n- 第三名 **Western Dress** 销量为 13,418 件，与前两名存在明显断层，约为前两名的三分之一。\n- 第四名 **Top** 销量为 9,368 件，第五名 **Ethnic Dress** 仅 1,016 件，与前列差距进一步拉大。\n\n整体来看，销量高度集中在 Set 和 kurta 两个类别，其余类别销量规模明显偏小。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -137,7 +215,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11436,
+      "completion_tokens": 845,
+      "total_tokens": 12281,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0018376400000000002
   },
   {
     "id": "D04",
@@ -145,8 +236,8 @@
     "expected_route": "data",
     "actual_route": "data",
     "standalone_question": "订单数量最高的五个州是什么？",
-    "sql": "SELECT ship_state, COUNT(DISTINCT order_id) AS order_count FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY ship_state ORDER BY order_count DESC LIMIT 5",
-    "answer": "订单数量最高的五个州如下：\n\n| 排名 | 州 | 订单数量 |\n|------|-----|----------|\n| 1 | MAHARASHTRA | 18,002 |\n| 2 | KARNATAKA | 14,085 |\n| 3 | TAMIL NADU | 9,079 |\n| 4 | TELANGANA | 8,900 |\n| 5 | UTTAR PRADESH | 8,531 |\n\n**核心结果：** 订单数量最高的州是 **MAHARASHTRA**，达 18,002 笔订单，领先第二名 KARNATAKA（14,085 笔）约 3,917 笔。\n\n从排名看，前两名的订单量明显高于其余各州，而第三至五名之间的订单量较为接近，差距在数百笔以内。",
+    "sql": "SELECT ship_state, COUNT(DISTINCT order_id) AS order_count FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY ship_state ORDER BY order_count DESC LIMIT 5;",
+    "answer": "| ship_state | order_count |\n| --- | --- |\n| MAHARASHTRA | 18002 |\n| KARNATAKA | 14085 |\n| TAMIL NADU | 9079 |\n| TELANGANA | 8900 |\n| UTTAR PRADESH | 8531 |\n\n订单数量最高的五个州如下：\n\n| 排名 | 州 | 订单数量 |\n|------|-----|---------|\n| 1 | MAHARASHTRA | 18,002 |\n| 2 | KARNATAKA | 14,085 |\n| 3 | TAMIL NADU | 9,079 |\n| 4 | TELANGANA | 8,900 |\n| 5 | UTTAR PRADESH | 8,531 |\n\nMAHARASHTRA 以 18,002 笔订单位居第一，领先第二名 KARNATAKA 约 3,917 笔。前两名订单量明显高于其余三个州，后三名之间差距相对较小。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -157,7 +248,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11463,
+      "completion_tokens": 730,
+      "total_tokens": 12193,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.00180922
   },
   {
     "id": "D05",
@@ -165,28 +269,8 @@
     "expected_route": "data",
     "actual_route": "data",
     "standalone_question": "按月份统计非取消订单销售额，并说明数据覆盖是否完整。",
-    "sql": "SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS order_month,\n    SUM(amount) AS total_amount,\n    ROUND(SUM(amount) / 10000, 2) AS total_amount_wan,\n    COUNT(DISTINCT order_date) AS covered_days\nFROM amazon_sales\nWHERE status <> 'Cancelled'\nGROUP BY DATE_FORMAT(order_date, '%Y-%m')\nORDER BY order_month;",
-    "answer": "## 按月份非取消订单销售额统计\n\n| 月份 | 销售额（INR） | 万印度卢比 | 覆盖天数 |\n|------|--------------|-----------|---------|\n| 2022-03 | 94,810 | 9.48 | 1 |\n| 2022-04 | 26,234,520 | 2,623.45 | 30 |\n| 2022-05 | 23,953,534 | 2,395.35 | 31 |\n| 2022-06 | 21,390,530 | 2,139.05 | 29 |\n\n### 数据覆盖完整性说明\n\n**数据整体不完整**，整体范围从 2022-03-31 至 2022-06-29，共覆盖 91 个不同的日期。\n\n- **2022-03**：仅覆盖 1 天（03-31），是数据起始的**不完整月份**。\n- **2022-04**：覆盖 30 天，为完整月份。\n- **2022-05**：覆盖 31 天，为完整月份。\n- **2022-06**：仅覆盖 29 天（截至 06-29），是数据结束的**不完整月份**。\n\n因此，**首月（3 月）和末月（6 月）数据均不完整**，不宜将这两个月的销售额与中间完整月份（4 月、5 月）直接进行趋势对比。仅就完整月份来看：4 月销售额约 2,623.45 万印度卢比，5 月约 2,395.35 万印度卢比，呈下降态势；但 6 月的下降主要受覆盖天数不足影响，不能据此判断为实际业务下降。",
-    "checks": {
-      "route": true,
-      "standalone": true,
-      "sql_present": true,
-      "sql_required": false,
-      "sql_forbidden": true,
-      "answer": true,
-      "no_error": true
-    },
-    "passed": false,
-    "error": ""
-  },
-  {
-    "id": "D06",
-    "question": "B2B 与非 B2B 订单的客单价有什么差异？",
-    "expected_route": "data",
-    "actual_route": "data",
-    "standalone_question": "B2B 与非 B2B 订单的客单价有什么差异？",
-    "sql": "SELECT\n    b2b,\n    SUM(amount) AS total_amount,\n    ROUND(SUM(amount) / 10000, 2) AS total_amount_wan,\n    COUNT(DISTINCT order_id) AS order_count,\n    ROUND(SUM(amount) / COUNT(DISTINCT order_id), 2) AS avg_order_value\nFROM amazon_sales\nWHERE status <> 'Cancelled'\nGROUP BY b2b\nORDER BY b2b;",
-    "answer": "## B2B 与非 B2B 客单价对比\n\n| 订单类型 | 订单数 | 总销售额 | 客单价 |\n|---------|--------|---------|--------|\n| 非 B2B | 102,465 | 71,113,994 INR（约 7,111.40 万印度卢比） | 694.03 INR |\n| B2B | 728 | 559,400 INR（约 55.94 万印度卢比） | **768.41 INR** |\n\n### 核心结论\n\n- **B2B 订单客单价（768.41 INR）高于非 B2B 订单（694.03 INR）**，高出约 74.38 INR。\n- 但从整体体量看，非 B2B 订单占据绝对主导地位：非 B2B 订单数为 102,465 单，而 B2B 订单仅 728 单；非 B2B 销售额占总销售额的 99% 以上。\n\n简言之，B2B 订单单笔金额略高，但订单规模远小于非 B2B 订单，对整体销售额贡献有限。",
+    "sql": "SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    SUM(amount) AS total_amount,\n    ROUND(SUM(amount) / 10000, 2) AS total_amount_wan,\n    MIN(order_date) AS first_date,\n    MAX(order_date) AS last_date,\n    COUNT(DISTINCT order_date) AS covered_days\nFROM amazon_sales\nWHERE status <> 'Cancelled'\nGROUP BY DATE_FORMAT(order_date, '%Y-%m')\nORDER BY month",
+    "answer": "| month | total_amount | total_amount_wan | first_date | last_date | covered_days |\n| --- | --- | --- | --- | --- | --- |\n| 2022-03 | 94810.0 | 9.48 | 2022-03-31 | 2022-03-31 | 1 |\n| 2022-04 | 26234520.0 | 2623.45 | 2022-04-01 | 2022-04-30 | 30 |\n| 2022-05 | 23952062.0 | 2395.21 | 2022-05-01 | 2022-05-31 | 31 |\n| 2022-06 | 21389367.0 | 2138.94 | 2022-06-01 | 2022-06-29 | 29 |\n\n## 按月份非取消订单销售额统计\n\n| 月份 | 销售额（INR） | 销售额（万印度卢比） | 覆盖天数 |\n|------|--------------|---------------------|---------|\n| 2022-03 | 94,810 | 9.48 | 1 天 |\n| 2022-04 | 26,234,520 | 2,623.45 | 30 天 |\n| 2022-05 | 23,952,062 | 2,395.21 | 31 天 |\n| 2022-06 | 21,389,367 | 2,138.94 | 29 天 |\n\n## 数据覆盖完整性说明\n\n数据覆盖**不完整**，具体如下：\n\n- **2022-03**：仅有 1 天数据（3 月 31 日），属于严重不完整月份，销售额 94,810 INR 不能代表整月水平。\n- **2022-04**：覆盖 30 天（4 月 1 日至 30 日），为完整月份。\n- **2022-05**：覆盖 31 天（5 月 1 日至 31 日），为完整月份。\n- **2022-06**：覆盖 29 天（6 月 1 日至 29 日），缺少 6 月 30 日，属于不完整月份。\n\n因此，**只有 2022-04 和 2022-05 是完整月份**，可用于直接比较。2022-03 和 2022-06 因覆盖天数不足，不能直接与完整月份比较，也不宜据此判断销售额的上升或下降趋势。\n\n从两个完整月份看，销售额由 4 月的 26,234,520 INR 下降至 5 月的 23,952,062 INR，呈下降态势。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -197,7 +281,53 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 12231,
+      "completion_tokens": 1713,
+      "total_tokens": 13944,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0021919800000000005
+  },
+  {
+    "id": "D06",
+    "question": "B2B 与非 B2B 订单的客单价有什么差异？",
+    "expected_route": "data",
+    "actual_route": "data",
+    "standalone_question": "B2B 与非 B2B 订单的客单价有什么差异？",
+    "sql": "SELECT\n    b2b,\n    COUNT(DISTINCT order_id) AS order_count,\n    SUM(amount) AS total_amount,\n    ROUND(SUM(amount) / 10000, 2) AS total_amount_wan,\n    ROUND(SUM(amount) / COUNT(DISTINCT order_id), 2) AS avg_order_value\nFROM amazon_sales\nWHERE status <> 'Cancelled'\nGROUP BY b2b\nORDER BY b2b;",
+    "answer": "| b2b | order_count | total_amount | total_amount_wan | avg_order_value |\n| --- | --- | --- | --- | --- |\n| False | 102465 | 71111359.0 | 7111.14 | 694.01 |\n| True | 728 | 559400.0 | 55.94 | 768.41 |\n\n数据校验提示：回答中包含未由 SQL 返回的占比，模型总结未完整引用查询结果中的金额或货币单位，请以查询结果为准（金额单位为 INR，印度卢比）。\n\n## B2B 与非 B2B 订单客单价对比\n\n| 订单类型 | 订单数量 | 总销售额（INR） | 客单价（INR） |\n|---------|---------|----------------|--------------|\n| 非 B2B | 102,465 | 71,111,359（约 7,111.14 万印度卢比） | 694.01 |\n| B2B | 728 | 559,400（约 55.94 万印度卢比） | 768.41 |\n\n### 核心结论\n\n- **B2B 订单客单价（768.41 INR）高于非 B2B 订单（694.01 INR）**，高出约 74.40 INR。\n- 虽然 B2B 订单客单价更高，但其订单数量（728 单）远少于非 B2B 订单（102,465 单），因此 B2B 在总销售额中的占比很小（约 0.78%）。\n- 从整体看，B2B 订单呈现\"单笔金额略高、但订单量极少\"的特征。",
+    "checks": {
+      "route": true,
+      "standalone": true,
+      "sql_present": true,
+      "sql_required": true,
+      "sql_forbidden": true,
+      "answer": true,
+      "no_error": true
+    },
+    "passed": true,
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11721,
+      "completion_tokens": 1131,
+      "total_tokens": 12852,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.00195762
   },
   {
     "id": "D07",
@@ -206,7 +336,7 @@
     "actual_route": "data",
     "standalone_question": "列出金额最高的十笔非取消订单。",
     "sql": "SELECT order_id, order_date, status, sales_channel, sku, category, size, quantity, amount, ship_city, ship_state, b2b FROM amazon_sales WHERE status <> 'Cancelled' ORDER BY amount DESC LIMIT 10;",
-    "answer": "以下是金额最高的十笔非取消订单（按订单金额降序排列）：\n\n| 排名 | 订单编号 | 订单日期 | 类别 | 数量 | 金额 (INR) | 收货城市 | 收货州 |\n|---|---|---|---|---|---|---|---|\n| 1 | 402-5239558-4281957 | 2022-04-05 | Set | 8 | 5,584.00 | GUNTUR | ANDHRA PRADESH |\n| 2 | 403-4106553-1691525 | 2022-04-23 | Set | 5 | 5,495.00 | JALANDHAR | PUNJAB |\n| 3 | 406-7195963-2374765 | 2022-05-02 | Set | 4 | 3,036.00 | LUCKNOW | UTTAR PRADESH |\n| 4 | 404-4712917-7300332 | 2022-06-06 | Set | 2 | 2,894.00 | MUMBAI | MAHARASHTRA |\n| 5 | 408-9885439-6698733 | 2022-04-13 | Set | 2 | 2,864.00 | BENGALURU | KARNATAKA |\n| 6 | 408-3363121-6123562 | 2022-04-06 | Western Dress | 4 | 2,860.00 | KANPUR | UTTAR PRADESH |\n| 7 | 405-6877720-7865168 | 2022-05-07 | kurta | 4 | 2,796.00 | MAHENDRAGARH | HARYANA |\n| 8 | 408-9361250-7029128 | 2022-05-19 | Set | 2 | 2,698.00 | KOLKATA | WEST BENGAL |\n| 9 | 403-0343365-3075550 | 2022-06-06 | Set | 4 | 2,664.00 | SECUNDERABAD | TELANGANA |\n| 10 | 171-9419863-7830701 | 2022-05-27 | Western Dress | 3 | 2,655.00 | NAVI MUMBAI | MAHARASHTRA |\n\n**简要分析：**\n\n- 十笔订单金额区间为 2,655～5,584 INR，前两名订单金额显著高于其余订单（分别为 5,584 和 5,495 INR）。\n- 商品类别以 **Set** 为主，共 7 笔；Western Dress 2 笔、kurta 1 笔。\n- 收货城市覆盖多个州，其中 UTTAR PRADESH 和 MAHARASHTRA 各出现 2 笔。\n- 单据金额（amount）为订单总金额，其中第 4、5、8 笔数量均为 2 但金额较高，说明单品单价较高。",
+    "answer": "| order_id | order_date | status | sales_channel | sku | category | size | quantity | amount | ship_city | ship_state | b2b |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 407-4235449-1353916 | 2022-04-30 | Shipped - Delivered to Buyer | Amazon.in | J0009-SKD-S | Set | S | 1 | 999.0 | AMILA | UTTAR PRADESH | False |\n| 171-8061614-5688327 | 2022-04-30 | Shipped | Amazon.in | J0248-KR-DPT-XL | Set | XL | 1 | 999.0 | VIJAYAWADA | ANDHRA PRADESH | False |\n| 408-3416118-1167564 | 2022-04-30 | Shipped | Amazon.in | J0376-SKD-L | Set | L | 1 | 999.0 | ITANAGAR | ARUNACHAL PRADESH | False |\n| 406-2403215-8361103 | 2022-04-30 | Shipped - Delivered to Buyer | Amazon.in | SET300-KR-NP-L | Set | L | 1 | 999.0 | BENGALURU | KARNATAKA | False |\n| 404-4589791-2786708 | 2022-04-30 | Shipped | Amazon.in | J0248-KR-DPT-L | Set | L | 1 | 999.0 | HYDERABAD | TELANGANA | False |\n| 405-1592937-9701130 | 2022-04-29 | Shipped | Amazon.in | J0248-KR-DPT-XXXL | Set | 3XL | 1 | 999.0 | VIJAPURA | KARNATAKA | False |\n| 402-7861807-8550726 | 2022-04-29 | Shipped - Delivered to Buyer | Amazon.in | J0243-DR-XL | Ethnic Dress | XL | 1 | 999.0 | MUMBAI | MAHARASHTRA | False |\n| 402-1714969-7265966 | 2022-04-29 | Shipped | Amazon.in | J0248-KR-DPT-XXXL | Set | 3XL | 1 | 999.0 | Hyderabad | TELANGANA | False |\n| 403-4367585-6437918 | 2022-04-28 | Shipped - Delivered to Buyer | Amazon.in | J0106-KR-M | Western Dress | M | 1 | 999.0 | VADODARA | Gujarat | False |\n| 405-3060800-7156315 | 2022-04-28 | Shipped - Delivered to Buyer | Amazon.in | J0009-SKD-XXL | Set | XXL | 1 | 999.0 | SONIPAT | HARYANA | False |\n\n金额最高的十笔非取消订单如下：\n\n| 订单编号 | 订单日期 | 状态 | 类别 | SKU | 尺寸 | 数量 | 金额(INR) | 收货城市 | 收货州 |\n|---|---|---|---|---|---|---|---|---|---|\n| 407-4235449-1353916 | 2022-04-30 | Shipped - Delivered to Buyer | Set | J0009-SKD-S | S | 1 | 999.0 | AMILA | UTTAR PRADESH |\n| 171-8061614-5688327 | 2022-04-30 | Shipped | Set | J0248-KR-DPT-XL | XL | 1 | 999.0 | VIJAYAWADA | ANDHRA PRADESH |\n| 408-3416118-1167564 | 2022-04-30 | Shipped | Set | J0376-SKD-L | L | 1 | 999.0 | ITANAGAR | ARUNACHAL PRADESH |\n| 406-2403215-8361103 | 2022-04-30 | Shipped - Delivered to Buyer | Set | SET300-KR-NP-L | L | 1 | 999.0 | BENGALURU | KARNATAKA |\n| 404-4589791-2786708 | 2022-04-30 | Shipped | Set | J0248-KR-DPT-L | L | 1 | 999.0 | HYDERABAD | TELANGANA |\n| 405-1592937-9701130 | 2022-04-29 | Shipped | Set | J0248-KR-DPT-XXXL | 3XL | 1 | 999.0 | VIJAPURA | KARNATAKA |\n| 402-7861807-8550726 | 2022-04-29 | Shipped - Delivered to Buyer | Ethnic Dress | J0243-DR-XL | XL | 1 | 999.0 | MUMBAI | MAHARASHTRA |\n| 402-1714969-7265966 | 2022-04-29 | Shipped | Set | J0248-KR-DPT-XXXL | 3XL | 1 | 999.0 | Hyderabad | TELANGANA |\n| 403-4367585-6437918 | 2022-04-28 | Shipped - Delivered to Buyer | Western Dress | J0106-KR-M | M | 1 | 999.0 | VADODARA | Gujarat |\n| 405-3060800-7156315 | 2022-04-28 | Shipped - Delivered to Buyer | Set | J0009-SKD-XXL | XXL | 1 | 999.0 | SONIPAT | HARYANA |\n\n这十笔订单金额均为 999.0 INR，且每笔数量均为 1 件。从类别看，以 Set 类为主（8 笔），另有 Ethnic Dress 和 Western Dress 各 1 笔；订单日期集中在 2022 年 4 月 28 日至 30 日。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -217,7 +347,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 14673,
+      "completion_tokens": 2474,
+      "total_tokens": 17147,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0027469400000000002
   },
   {
     "id": "D08",
@@ -225,8 +368,8 @@
     "expected_route": "data",
     "actual_route": "data",
     "standalone_question": "取消订单的数量和销售额分别是多少？",
-    "sql": "SELECT COUNT(DISTINCT order_id) AS cancelled_order_count, SUM(quantity) AS cancelled_quantity, SUM(amount) AS total_amount, ROUND(SUM(amount) / 10000, 2) AS total_amount_wan FROM amazon_sales WHERE status = 'Cancelled'",
-    "answer": "取消订单的核心数据如下：\n\n| 指标 | 数值 |\n|------|------|\n| 取消订单数量 | 17,185 单 |\n| 取消销量 | 5,657 件 |\n| 取消销售额 | 6,919,284.30 INR（约 691.93 万印度卢比） |\n\n**简要说明：** 数据库中所有状态为 Cancelled 的订单共 17,185 单，涉及销量 5,657 件（说明部分取消订单可能包含多件商品或部分明细未被计入），取消订单总销售额为 6,919,284.30 INR，约为 691.93 万印度卢比。",
+    "sql": "SELECT COUNT(DISTINCT order_id) AS cancel_order_count, SUM(quantity) AS cancel_quantity, SUM(amount) AS cancel_amount, ROUND(SUM(amount) / 10000, 2) AS cancel_amount_wan FROM amazon_sales WHERE status = 'Cancelled'",
+    "answer": "| cancel_order_count | cancel_quantity | cancel_amount | cancel_amount_wan |\n| --- | --- | --- | --- |\n| 17185 | 5657.0 | 6919284.30000006 | 691.93 |\n\n取消订单的统计结果如下：\n\n| 指标 | 数值 |\n|------|------|\n| 取消订单数量 | 17,185 单 |\n| 取消销量 | 5,657 件 |\n| 取消销售额 | 6,919,284.30 INR（约 691.93 万印度卢比） |\n\n其中，取消订单数量按订单编号去重统计，销量为取消订单中的商品总件数，销售额为取消订单的金额合计（货币单位为 INR）。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -237,7 +380,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 9,
+      "prompt_tokens": 11388,
+      "completion_tokens": 640,
+      "total_tokens": 12028,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0017735200000000002
   },
   {
     "id": "D09",
@@ -245,8 +401,8 @@
     "expected_route": "data",
     "actual_route": "data",
     "standalone_question": "按月份画一张非取消订单销售额折线图。",
-    "sql": "SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    SUM(amount) AS total_amount,\n    ROUND(SUM(amount) / 10000, 2) AS total_amount_wan,\n    MIN(order_date) AS first_date,\n    MAX(order_date) AS last_date,\n    COUNT(DISTINCT order_date) AS covered_days\nFROM amazon_sales\nWHERE status <> 'Cancelled'\nGROUP BY DATE_FORMAT(order_date, '%Y-%m')\nORDER BY month;",
-    "answer": "已完成非取消订单月度销售额折线图。\n\n各月销售额如下（单位：INR）：\n\n| 月份 | 销售额（INR） | 万印度卢比 | 覆盖天数 |\n|------|--------------|-----------|---------|\n| 2022-03 | 94,810 | 9.48 | 1 |\n| 2022-04 | 26,234,520 | 2,623.45 | 30 |\n| 2022-05 | 23,953,534 | 2,395.35 | 31 |\n| 2022-06 | 21,390,530 | 2,139.05 | 29 |\n\n**时间完整性提示**：\n- 2022-03 仅有 1 天数据（3月31日），属于不完整月份。\n- 2022-06 覆盖至 6月29日（29 天），也是不完整月份。\n- 仅有 2022-04 和 2022-05 是完整月份，建议不要将不完整月份与完整月份直接做增减对比判断。",
+    "sql": "SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(amount) AS total_amount, ROUND(SUM(amount) / 10000, 2) AS total_amount_wan, MIN(order_date) AS first_date, MAX(order_date) AS last_date, COUNT(DISTINCT order_date) AS covered_days FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY DATE_FORMAT(order_date, '%Y-%m') ORDER BY month",
+    "answer": "| month | total_amount | total_amount_wan | first_date | last_date | covered_days |\n| --- | --- | --- | --- | --- | --- |\n| 2022-03 | 94810.0 | 9.48 | 2022-03-31 | 2022-03-31 | 1 |\n| 2022-04 | 26234520.0 | 2623.45 | 2022-04-01 | 2022-04-30 | 30 |\n| 2022-05 | 23952062.0 | 2395.21 | 2022-05-01 | 2022-05-31 | 31 |\n| 2022-06 | 21389367.0 | 2138.94 | 2022-06-01 | 2022-06-29 | 29 |\n\n已按月份绘制非取消订单销售额折线图。\n\n**核心结果（月度销售额，单位 INR）：**\n\n| 月份 | 销售额 | 覆盖天数 |\n|------|--------|----------|\n| 2022-03 | 94,810 INR（约 9.48 万印度卢比） | 1 天 |\n| 2022-04 | 26,234,520 INR（约 2,623.45 万印度卢比） | 30 天 |\n| 2022-05 | 23,952,062 INR（约 2,395.21 万印度卢比） | 31 天 |\n| 2022-06 | 21,389,367 INR（约 2,138.94 万印度卢比） | 29 天 |\n\n**说明：**\n- 数据覆盖 2022 年 3 月至 6 月，其中 **3 月仅有 1 天数据**（3 月 31 日），**6 月仅有 29 天数据**，均为不完整月份，不能与 4、5 月完整月份直接比较。\n- 从完整月份看，4 月销售额最高（约 2,623.45 万印度卢比），随后 5 月、6 月逐月下降。\n- 3 月因仅覆盖 1 天，其低销售额不代表真实月度水平，请勿据此判断趋势。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -257,7 +413,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 12,
+      "prompt_tokens": 18955,
+      "completion_tokens": 1681,
+      "total_tokens": 20636,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.0031243800000000004
   },
   {
     "id": "C01",
@@ -277,7 +446,20 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 3,
+      "prompt_tokens": 780,
+      "completion_tokens": 21,
+      "total_tokens": 801,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.00011508000000000002
   },
   {
     "id": "M01",
@@ -286,7 +468,7 @@
     "actual_route": "data",
     "standalone_question": "销售额最高的五个商品类别是什么？",
     "sql": "SELECT category, SUM(amount) AS total_amount, ROUND(SUM(amount) / 10000, 2) AS total_amount_wan FROM amazon_sales WHERE status <> 'Cancelled' GROUP BY category ORDER BY total_amount DESC LIMIT 5;",
-    "answer": "销售额最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销售额（INR） | 销售额（万印度卢比） |\n|------|----------|--------------|---------------------|\n| 1 | Set | 35,731,673 | 3,573.17 |\n| 2 | kurta | 19,425,870 | 1,942.59 |\n| 3 | Western Dress | 10,209,590 | 1,020.96 |\n| 4 | Top | 4,904,066 | 490.41 |\n| 5 | Ethnic Dress | 732,744 | 73.27 |\n\n**简要分析：**\n\n- **Set** 以约 3,573.17 万印度卢比位列第一，遥遥领先，约为第二名 kurta 的 1.8 倍。\n- 前两名（Set、kurta）合计销售额占比突出，而第五名 Ethnic Dress 与前四名差距较大。\n- 前五名类别的销售额呈现明显的阶梯式递减，市场集中度较高。",
+    "answer": "| category | total_amount | total_amount_wan |\n| --- | --- | --- |\n| Set | 35729571.0 | 3572.96 |\n| kurta | 19425337.0 | 1942.53 |\n| Western Dress | 10209590.0 | 1020.96 |\n| Top | 4904066.0 | 490.41 |\n| Ethnic Dress | 732744.0 | 73.27 |\n\n数据校验提示：回答中包含未由 SQL 返回的倍数，模型总结未完整引用查询结果中的金额或货币单位，请以查询结果为准（金额单位为 INR，印度卢比）。\n\n销售额最高的五个商品类别如下：\n\n| 排名 | 商品类别 | 销售额（INR） | 销售额（万印度卢比） |\n|------|----------|--------------|---------------------|\n| 1 | Set | 35,729,571 | 3,572.96 |\n| 2 | kurta | 19,425,337 | 1,942.53 |\n| 3 | Western Dress | 10,209,590 | 1,020.96 |\n| 4 | Top | 4,904,066 | 490.41 |\n| 5 | Ethnic Dress | 732,744 | 73.27 |\n\n**核心结论：** Set 类商品以约 3,572.96 万印度卢比的销售额遥遥领先，是第二名 kurta（约 1,942.53 万印度卢比）的近 1.8 倍。前两名合计贡献了绝大部分销售额，而第五名 Ethnic Dress 与前四名差距明显。",
     "checks": {
       "route": true,
       "standalone": true,
@@ -297,6 +479,19 @@
       "no_error": true
     },
     "passed": true,
-    "error": ""
+    "error": "",
+    "usage": {
+      "calls": 12,
+      "prompt_tokens": 12330,
+      "completion_tokens": 1017,
+      "total_tokens": 13347,
+      "missing_usage": 0
+    },
+    "stability": {
+      "runs": 3,
+      "passed": true,
+      "differences": []
+    },
+    "estimated_cost": 0.00201096
   }
 ]
