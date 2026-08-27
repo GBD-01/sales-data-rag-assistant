@@ -8,3 +8,6 @@ __pycache__/
 output/charts/*.png
 data/archive/
 data/archive.zip
+
+data/cleaned/*.csv
+data/cleaned/quality_report.json
